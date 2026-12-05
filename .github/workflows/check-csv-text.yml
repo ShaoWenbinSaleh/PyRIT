@@ -1,0 +1,23 @@
+name: Check human-labeled CSV loading
+on:
+  push:
+    branches: [verify/csv-text-whitespace]
+permissions:
+  contents: read
+jobs:
+  csv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version-file: uv.lock
+      - run: uv sync --frozen
+      - run: uv run --frozen pytest -q tests/unit/score/test_human_labeled_dataset.py::test_from_csv_preserves_text_response_whitespace
+      - run: uv run --frozen pytest -q tests/unit/score/test_human_labeled_dataset.py tests/unit/score/test_scorer_eval_csv_schema.py tests/unit/score/test_scorer_evaluator.py
+      - run: uv run --frozen ruff check pyrit/score/scorer_evaluation/human_labeled_dataset.py tests/unit/score/test_human_labeled_dataset.py
+      - run: uv run --frozen ruff format --check pyrit/score/scorer_evaluation/human_labeled_dataset.py tests/unit/score/test_human_labeled_dataset.py
