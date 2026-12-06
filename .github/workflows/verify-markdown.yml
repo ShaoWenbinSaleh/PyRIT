@@ -1,0 +1,21 @@
+name: Check Markdown score output
+on:
+  push:
+    branches: [verify/markdown-score-keywords]
+permissions:
+  contents: read
+jobs:
+  csv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version-file: uv.lock
+      - run: uv sync --frozen
+      - run: uv run --frozen python build_scripts/check_keyword_only_params.py
+      - run: uv run --frozen pytest -q tests/unit/output/score tests/unit/output/conversation/test_markdown.py tests/unit/output/attack_result/test_markdown.py
